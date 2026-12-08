@@ -6,7 +6,7 @@ self.onnotificationclick = event => {
         tabs[0].postMessage("sw: click " + event.notification.title);
         return tabs[0].focus();
       }
-      return clients.openWindow("/");
+      return clients.openWindow("./");
     })
   );
 };
