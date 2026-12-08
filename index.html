@@ -1,0 +1,65 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>notification test</title>
+<style>
+  body { font-family: sans-serif; margin: 2em; }
+  button { display: block; margin: 0.5em 0; }
+  pre { background: #eee; padding: 0.5em; }
+</style>
+</head>
+<body>
+<h3>notification test</h3>
+<p>permission: <span id="perm"></span></p>
+
+<button id="ask">request permission</button>
+<button id="page">new Notification()</button>
+<button id="sw">showNotification()</button>
+<button id="tag">showNotification() with tag</button>
+
+<pre id="log"></pre>
+
+<script>
+function log(msg) {
+  document.getElementById("log").textContent += msg + "\n";
+}
+
+function updatePerm() {
+  document.getElementById("perm").textContent = Notification.permission;
+}
+updatePerm();
+
+navigator.serviceWorker.register("sw.js");
+navigator.serviceWorker.onmessage = e => log(e.data);
+
+document.getElementById("ask").onclick = async () => {
+  let result = await Notification.requestPermission();
+  log("permission " + result);
+  updatePerm();
+};
+
+document.getElementById("page").onclick = () => {
+  let n = new Notification("page notification", { body: "hello" });
+  n.onshow = () => log("page: show");
+  n.onclick = () => log("page: click");
+  n.onclose = () => log("page: close");
+  n.onerror = () => log("page: error");
+};
+
+document.getElementById("sw").onclick = async () => {
+  let reg = await navigator.serviceWorker.ready;
+  await reg.showNotification("sw notification", { body: "hello" });
+  log("sw: show");
+};
+
+let count = 0;
+document.getElementById("tag").onclick = async () => {
+  let reg = await navigator.serviceWorker.ready;
+  count++;
+  await reg.showNotification("tagged " + count, { tag: "test" });
+  log("sw: show tagged " + count);
+};
+</script>
+</body>
+</html>
